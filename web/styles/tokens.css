@@ -1,0 +1,77 @@
+/* ==========================================================================
+   PulseIoT Design Tokens (Generated via ui-ux-pro-max & extended for Telemetry)
+   Source of Truth: design-system/pulseiot/MASTER.md & tokens.json
+   ========================================================================== */
+
+@import url('https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600;700&family=Fira+Sans:wght@400;500;600;700&display=swap');
+
+:root {
+  /* Core Semantic Palette (ui-ux-pro-max Dark Tech + Status Emerald) */
+  --color-background: #0B1120;
+  --color-background-elevated: #0F172A;
+  --color-card: #151F32;
+  --color-card-hover: #1B2840;
+  --color-muted: #1E293B;
+  --color-primary: #1E293B;
+  --color-on-primary: #FFFFFF;
+  --color-secondary: #334155;
+  --color-on-secondary: #FFFFFF;
+
+  /* Text Hierarchy (WCAG AA >= 4.5:1 verified on #0B1120 and #151F32) */
+  --color-foreground: #F8FAFC;
+  --color-card-foreground: #F1F5F9;
+  --color-muted-foreground: #94A3B8;
+
+  /* Borders & Focus */
+  --color-border: #2D3D56;
+  --color-border-strong: #475569;
+  --color-ring: #38BDF8;
+
+  /* Operational Status Semantics */
+  --color-accent: #22C55E;
+  --color-accent-soft: rgba(34, 197, 94, 0.14);
+  --color-on-accent: #052E16;
+
+  --color-warning: #F59E0B;
+  --color-warning-soft: rgba(245, 158, 11, 0.16);
+  --color-on-warning: #451A03;
+
+  --color-destructive: #EF4444;
+  --color-destructive-soft: rgba(239, 68, 68, 0.18);
+  --color-on-destructive: #FFFFFF;
+
+  --color-info: #38BDF8;
+  --color-info-soft: rgba(56, 189, 248, 0.14);
+
+  /* Telemetry Waveform Series (Distinct hues + paired with dashed/marker styles) */
+  --series-temp: #38BDF8;       /* Temperature (°C) - Cyan Blue */
+  --series-vibration: #A78BFA;  /* Vibration RMS (g) - Violet */
+  --series-current: #22C55E;    /* Motor Current (A) - Emerald */
+  --series-voltage: #FBBF24;    /* Supply Voltage (V) - Amber */
+
+  /* Typography */
+  --font-heading: "Fira Code", Consolas, "Courier New", monospace;
+  --font-mono: "Fira Code", Consolas, "Courier New", monospace;
+  --font-body: "Fira Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+
+  /* Dense Dashboard Spacing Scale (Density 8/10) */
+  --space-xs: 2px;
+  --space-sm: 4px;
+  --space-md: 8px;
+  --space-lg: 12px;
+  --space-xl: 16px;
+  --space-2xl: 24px;
+  --space-3xl: 32px;
+
+  /* Radii & Elevation */
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.25);
+  --shadow-md: 0 6px 16px rgba(2, 6, 23, 0.45);
+  --shadow-lg: 0 14px 32px rgba(2, 6, 23, 0.65);
+
+  /* Motion */
+  --transition-fast: 150ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  --transition-base: 220ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
