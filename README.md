@@ -1,5 +1,7 @@
 # PulseIoT
 
+**Live Demo:** [https://pulse-iot.netlify.app/](https://pulse-iot.netlify.app/) · **GitHub:** [bykatbuilds/pulse-iot](https://github.com/bykatbuilds/pulse-iot)
+
 **PulseIoT** is a real-time monitoring console for 4-channel industrial motor telemetry (temperature, RMS vibration, current, and supply voltage). It detects anomalies with a **gated rolling Z-score + EWMA** algorithm and diagnoses root causes via **Gemini 4 (`google-genai` Interactions API)** with a deterministic physics-rule fallback.
 
 The project runs in **Dual-Mode**:
