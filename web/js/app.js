@@ -84,7 +84,7 @@ function updateUI(payload) {
   el("tickCounter").textContent = `TICK #${reading.tick}`;
 
   if (typeof incident_count === "number") {
-    el("incidentCountBadge").textContent = `${incident_count} sự cố`;
+    el("incidentCountBadge").textContent = `${incident_count} ${incident_count === 1 ? "incident" : "incidents"}`;
   }
 
   drawChart();
@@ -202,7 +202,7 @@ async function setFaultMode(mode, resetBaseline = false) {
 async function runDiagnose() {
   const btn = el("btnDiagnose");
   btn.disabled = true;
-  btn.textContent = "Đang phân tích...";
+  btn.textContent = "Analyzing...";
   let rep;
   try {
     if (useLiveApi) {
@@ -232,7 +232,7 @@ async function runDiagnose() {
     });
   } finally {
     btn.disabled = false;
-    btn.textContent = "AI Chẩn đoán lỗi";
+    btn.textContent = "Run AI Diagnosis";
   }
 }
 
@@ -240,14 +240,14 @@ async function refreshIncidents() {
   if (!useLiveApi) return;
   const res = await fetch("/api/incidents?limit=15");
   const data = await res.json();
-  el("incidentCountBadge").textContent = `${data.count} sự cố`;
+  el("incidentCountBadge").textContent = `${data.count} ${data.count === 1 ? "incident" : "incidents"}`;
   renderIncidents(data.incidents);
 }
 
 function renderIncidents(list) {
   const tbody = el("incidentsBody");
   if (!list || list.length === 0) {
-    tbody.innerHTML = `<tr><td colspan="6" class="empty-row">Chưa có sự cố nào — thử bấm nút bơm lỗi ở bảng bên phải.</td></tr>`;
+    tbody.innerHTML = `<tr><td colspan="6" class="empty-row">No incidents yet — trigger a fault scenario above to test detection.</td></tr>`;
     return;
   }
   tbody.innerHTML = list
@@ -272,7 +272,7 @@ function bindEvents() {
 
   el("btnPause").addEventListener("click", () => {
     isPaused = !isPaused;
-    el("btnPause").textContent = isPaused ? "Tiếp tục" : "Tạm dừng";
+    el("btnPause").textContent = isPaused ? "Resume" : "Pause";
   });
 
   el("btnReset").addEventListener("click", () => setFaultMode("normal", true));
@@ -284,7 +284,7 @@ function bindEvents() {
     } else {
       engine.incidents = [];
       renderIncidents([]);
-      el("incidentCountBadge").textContent = "0 sự cố";
+      el("incidentCountBadge").textContent = "0 incidents";
     }
   });
 

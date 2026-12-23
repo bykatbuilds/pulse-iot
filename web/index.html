@@ -1,22 +1,22 @@
 <!DOCTYPE html>
-<html lang="vi">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>PulseIoT — AIoT Motor Telemetry & Anomaly Console</title>
+  <title>PulseIoT — Motor Telemetry & Anomaly Console</title>
   <link rel="icon" type="image/svg+xml" href="./assets/logo.svg" />
   <link rel="stylesheet" href="./styles/tokens.css" />
   <link rel="stylesheet" href="./styles/app.css" />
 </head>
 <body>
   <div class="app-shell">
-    <!-- Top Navigation / Telemetry Header -->
+    <!-- Top Header -->
     <header class="topbar">
       <div class="brand">
         <img src="./assets/logo.svg" alt="PulseIoT Logo" />
         <div>
           <h1>PulseIoT Console</h1>
-          <p>ESP32 Motor Telemetry · Gated Rolling Z-Score · Gemini 4 Diagnosis</p>
+          <p>ESP32 Motor Telemetry · Rolling Z-Score · Gemini 4 Diagnosis</p>
         </div>
       </div>
       <div class="topbar-meta">
@@ -26,37 +26,37 @@
       </div>
     </header>
 
-    <!-- Live Status & Controls -->
+    <!-- Live Status Banner -->
     <section id="statusStrip" class="status-strip NORMAL" aria-live="polite">
       <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
         <span id="statusPill" class="badge live">NORMAL</span>
-        <span id="statusMessage" class="status-text">Đang khởi tạo luồng cảm biến...</span>
+        <span id="statusMessage" class="status-text">Starting sensor stream...</span>
       </div>
       <div class="controls-inline">
-        <button id="btnPause" type="button">Tạm dừng</button>
-        <button id="btnReset" type="button">Reset nền</button>
+        <button id="btnPause" type="button">Pause</button>
+        <button id="btnReset" type="button">Reset Baseline</button>
       </div>
     </section>
 
-    <!-- 5 KPI Telemetry Cards -->
-    <section class="kpi-grid" aria-label="Thông số cảm biến thời gian thực">
+    <!-- 5 KPI Cards -->
+    <section class="kpi-grid" aria-label="Real-time sensor readings">
       <article class="card kpi-card">
-        <div class="kpi-label"><span>Nhiệt độ vỏ</span><span class="series-dot" style="background:var(--series-temp)"></span></div>
+        <div class="kpi-label"><span>Case Temp</span><span class="series-dot" style="background:var(--series-temp)"></span></div>
         <div id="valTemp" class="kpi-value" style="color:var(--series-temp)">-- °C</div>
         <div id="zTemp" class="kpi-sub">Z = 0.00</div>
       </article>
       <article class="card kpi-card">
-        <div class="kpi-label"><span>Độ rung RMS</span><span class="series-dot" style="background:var(--series-vibration)"></span></div>
+        <div class="kpi-label"><span>Vibration RMS</span><span class="series-dot" style="background:var(--series-vibration)"></span></div>
         <div id="valVib" class="kpi-value" style="color:var(--series-vibration)">-- g</div>
         <div id="zVib" class="kpi-sub">Z = 0.00</div>
       </article>
       <article class="card kpi-card">
-        <div class="kpi-label"><span>Dòng điện</span><span class="series-dot" style="background:var(--series-current)"></span></div>
+        <div class="kpi-label"><span>Current</span><span class="series-dot" style="background:var(--series-current)"></span></div>
         <div id="valCurr" class="kpi-value" style="color:var(--series-current)">-- A</div>
         <div id="zCurr" class="kpi-sub">Z = 0.00</div>
       </article>
       <article class="card kpi-card">
-        <div class="kpi-label"><span>Điện áp nguồn</span><span class="series-dot" style="background:var(--series-voltage)"></span></div>
+        <div class="kpi-label"><span>Supply Voltage</span><span class="series-dot" style="background:var(--series-voltage)"></span></div>
         <div id="valVolt" class="kpi-value" style="color:var(--series-voltage)">-- V</div>
         <div id="zVolt" class="kpi-sub">Z = 0.00</div>
       </article>
@@ -67,7 +67,7 @@
       </article>
     </section>
 
-    <!-- Main Bento Grid: Waveform + Fault & AI Diagnosis -->
+    <!-- Main Bento Grid -->
     <section class="bento-main">
       <div class="card">
         <div class="card-header">
@@ -75,19 +75,19 @@
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
               <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline>
             </svg>
-            Luồng Sóng Cảm Biến Thời Gian Thực (Normalized %)
+            Live Sensor Waveforms (Normalized %)
           </h2>
           <span class="badge">Window: 40 · Warn |Z| ≥ 2.6</span>
         </div>
         <div class="canvas-wrap">
-          <canvas id="telemetryChart" aria-label="Biểu đồ sóng 4 kênh cảm biến thời gian thực"></canvas>
+          <canvas id="telemetryChart" aria-label="Real-time 4-channel sensor chart"></canvas>
         </div>
         <div class="chart-legend">
-          <span class="legend-item"><span class="series-dot" style="background:var(--series-temp)"></span>Nhiệt độ (nét liền)</span>
-          <span class="legend-item"><span class="series-dot" style="background:var(--series-vibration)"></span>Độ rung (nét đứt)</span>
-          <span class="legend-item"><span class="series-dot" style="background:var(--series-current)"></span>Dòng điện (nét liền)</span>
-          <span class="legend-item"><span class="series-dot" style="background:var(--series-voltage)"></span>Điện áp (nét chấm)</span>
-          <span class="legend-item"><span class="series-dot" style="background:var(--color-destructive)"></span>Điểm bất thường</span>
+          <span class="legend-item"><span class="series-dot" style="background:var(--series-temp)"></span>Temperature (solid)</span>
+          <span class="legend-item"><span class="series-dot" style="background:var(--series-vibration)"></span>Vibration (dashed)</span>
+          <span class="legend-item"><span class="series-dot" style="background:var(--series-current)"></span>Current (solid)</span>
+          <span class="legend-item"><span class="series-dot" style="background:var(--series-voltage)"></span>Voltage (dotted)</span>
+          <span class="legend-item"><span class="series-dot" style="background:var(--color-destructive)"></span>Anomaly point</span>
         </div>
       </div>
 
@@ -97,44 +97,44 @@
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
               <path d="M12 2L2 7l10 5 10-5-10-5z"></path><path d="M2 17l10 5 10-5"></path><path d="M2 12l10 5 10-5"></path>
             </svg>
-            Bơm Kịch Bản Lỗi & Chẩn Đoán AI
+            Fault Scenarios & AI Diagnosis
           </h2>
         </div>
 
-        <div class="fault-grid" role="group" aria-label="Chọn kịch bản bơm lỗi">
+        <div class="fault-grid" role="group" aria-label="Select fault scenario">
           <button type="button" class="fault-btn btn-fault active" data-fault="normal">
-            <span>Bình thường</span><small>Tải ổn định 24V</small>
+            <span>Normal</span><small>Steady 24V load</small>
           </button>
           <button type="button" class="fault-btn btn-fault" data-fault="overheat">
-            <span>Quá nhiệt tải</span><small>Nhiệt + Dòng cùng tăng</small>
+            <span>Overheat</span><small>Temp & current rise together</small>
           </button>
           <button type="button" class="fault-btn btn-fault" data-fault="bearing_wear">
-            <span>Mòn vòng bi</span><small>Rung RMS đột biến</small>
+            <span>Bearing Wear</span><small>Vibration spikes (mòn vòng bi)</small>
           </button>
           <button type="button" class="fault-btn btn-fault" data-fault="voltage_sag">
-            <span>Sụt áp nguồn</span><small>Áp tụt dưới 20V</small>
+            <span>Voltage Sag</span><small>Supply drops below 20V</small>
           </button>
           <button type="button" class="fault-btn btn-fault" data-fault="sensor_drift" style="grid-column: 1 / -1;">
-            <span>Trôi cảm biến nhiệt</span><small>Nhiệt báo tăng giả nhưng dòng & rung vẫn êm</small>
+            <span>Sensor Drift</span><small>Temp drifts high, current stays calm (lỗi cảm biến báo sai)</small>
           </button>
         </div>
 
         <div style="margin-top:14px;">
           <button id="btnDiagnose" type="button" class="btn-accent" style="width:100%;justify-content:center;padding:10px;">
-            AI Chẩn đoán lỗi
+            Run AI Diagnosis
           </button>
         </div>
 
         <div class="diag-box" aria-live="polite">
           <div class="diag-meta">
-            <span id="diagSource">SẴN SÀNG</span>
-            <span>Độ tin cậy: <strong id="diagConf">--</strong></span>
+            <span id="diagSource">READY</span>
+            <span>Confidence: <strong id="diagConf">--</strong></span>
             <span>Latency: <strong id="diagLatency">--</strong></span>
             <span>Cost: <strong id="diagCost">$0.00</strong></span>
           </div>
-          <p id="diagCause" class="diag-cause">Bấm "AI Chẩn đoán lỗi" để phân tích nguyên nhân gốc</p>
+          <p id="diagCause" class="diag-cause">Click "Run AI Diagnosis" to find the root cause</p>
           <p id="diagExplanation" style="margin:0;font-size:12.5px;color:var(--color-muted-foreground);">
-            Hệ thống sẽ kết hợp cả 4 kênh cảm biến để phân biệt lỗi quá nhiệt cơ khí thật với lỗi trôi chuẩn cảm biến nhiệt.
+            Checks all 4 channels together to separate real thermal overload from sensor drift.
           </p>
           <ul id="diagActions" class="diag-actions"></ul>
         </div>
@@ -149,55 +149,55 @@
             <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
             <polyline points="14 2 14 8 20 8"></polyline>
           </svg>
-          Nhật Ký Sự Cố (SQLite Deduplicated Log)
-          <span id="incidentCountBadge" class="badge">0 sự cố</span>
+          Incident Log (Deduplicated)
+          <span id="incidentCountBadge" class="badge">0 incidents</span>
         </h2>
-        <button id="btnClearIncidents" type="button">Xóa log</button>
+        <button id="btnClearIncidents" type="button">Clear Log</button>
       </div>
       <div class="table-wrap">
         <table>
           <thead>
             <tr>
               <th>Tick</th>
-              <th>Mức độ</th>
-              <th>Kịch bản</th>
+              <th>Severity</th>
+              <th>Scenario</th>
               <th>|Z| Max</th>
-              <th>Nhiệt / Rung / Dòng / Áp</th>
-              <th>Tóm tắt phát hiện</th>
+              <th>Temp / Vib / Curr / Volt</th>
+              <th>Summary</th>
             </tr>
           </thead>
           <tbody id="incidentsBody">
-            <tr><td colspan="6" class="empty-row">Chưa có sự cố nào — thử bấm nút bơm lỗi ở bảng bên phải.</td></tr>
+            <tr><td colspan="6" class="empty-row">No incidents yet — trigger a fault scenario above to test detection.</td></tr>
           </tbody>
         </table>
       </div>
     </section>
 
-    <!-- Architecture Map built by learner -->
+    <!-- Architecture Summary -->
     <section class="card">
       <div class="card-header">
-        <h2 class="card-title">Kiến Trúc Luồng Hệ Thống (`Input → Validation → Processing → Output`)</h2>
+        <h2 class="card-title">System Data Flow (Input → Validation → Processing → Output)</h2>
       </div>
       <div class="arch-grid">
         <div class="arch-step">
           <code>src/pulse_iot/models.py</code>
           <h4>1. Validation Gate</h4>
-          <p>Pydantic chặn dữ liệu thiếu trường hoặc sai kiểu chữ ngay tại cửa ngõ.</p>
+          <p>Pydantic blocks missing fields or bad types before any math runs.</p>
         </div>
         <div class="arch-step">
           <code>src/pulse_iot/simulator.py</code>
           <h4>2. Motor Simulator</h4>
-          <p>Mô phỏng quán tính nhiệt bậc nhất + 4 kịch bản lỗi công nghiệp ESP32.</p>
+          <p>Models thermal inertia and 4 ESP32 motor fault modes.</p>
         </div>
         <div class="arch-step">
           <code>src/pulse_iot/detector.py</code>
           <h4>3. Rolling Z-Score</h4>
-          <p>Cửa sổ trượt 40 mẫu có khóa nền chống trôi chuẩn khi lỗi kéo dài.</p>
+          <p>40-tick window with baseline gating (khóa nền chống trôi chuẩn).</p>
         </div>
         <div class="arch-step">
           <code>ai_diagnoser.py + app.py</code>
           <h4>4. Gemini 4 & FastAPI</h4>
-          <p>Structured JSON diagnosis, luật vật lý dự phòng & lưu SQLite chống trùng.</p>
+          <p>Structured JSON root-cause output, rule fallback, and SQLite log.</p>
         </div>
       </div>
     </section>

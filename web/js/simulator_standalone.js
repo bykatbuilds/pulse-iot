@@ -1,16 +1,16 @@
 /**
- * Bộ mô phỏng vật lý + Gated Rolling Z-Score độc lập trên trình duyệt (Static Demo Mode).
- * Dùng khi triển khai thư mục `web/` lên Netlify / Cloudflare Pages mà không cần server Python.
+ * Standalone browser physics + gated rolling Z-score engine (Static Demo Mode).
+ * Runs automatically on Netlify / Cloudflare Pages when no local Python API is reachable.
  */
 
 const BASE = { temp: 44.5, vib: 0.18, curr: 2.35, volt: 24.0 };
 const STD_FLOOR = { temperature_c: 0.65, vibration_rms_g: 0.045, current_a: 0.16, voltage_v: 0.25 };
 const CHANNELS = ["temperature_c", "vibration_rms_g", "current_a", "voltage_v"];
-const LABELS_VI = {
-  temperature_c: "Nhiệt độ (°C)",
-  vibration_rms_g: "Độ rung RMS (g)",
-  current_a: "Dòng điện (A)",
-  voltage_v: "Điện áp (V)",
+const LABELS = {
+  temperature_c: "Temperature",
+  vibration_rms_g: "Vibration",
+  current_a: "Current",
+  voltage_v: "Voltage",
 };
 
 function gauss(std = 1) {
@@ -174,11 +174,11 @@ export class StandaloneEngine {
     }
     const health = warming || maxZ <= 1.2 ? 100 : Math.max(5, Math.min(100, Math.round(100 - (maxZ - 1.2) * 16.5)));
     const summary_vi = warming
-      ? `Đang học ngưỡng nền chuẩn (${this.windows.temperature_c.length}/${minSamples} mẫu)...`
+      ? `Learning healthy baseline (${this.windows.temperature_c.length}/${minSamples} samples)...`
       : status === "NORMAL"
-      ? `Hệ thống ổn định — mọi kênh nằm trong dải nền (|Z| max = ${round(maxZ, 2)}).`
-      : `${status === "CRITICAL" ? "CẢNH BÁO NGHIÊM TRỌNG" : "Cảnh báo sớm"}: phát hiện lệch chuẩn trên [${triggered
-          .map((c) => LABELS_VI[c])
+      ? `All channels normal (|Z| max = ${round(maxZ, 2)}).`
+      : `${status === "CRITICAL" ? "CRITICAL" : "WARNING"}: spike on [${triggered
+          .map((c) => LABELS[c])
           .join(", ")}] (|Z| max = ${round(maxZ, 2)}).`;
 
     return {
@@ -195,41 +195,41 @@ export class StandaloneEngine {
   diagnose() {
     const t0 = performance.now();
     const { reading, detection } = this.lastPayload || this.tick();
-    let root_cause = "Động cơ vận hành ổn định trong dải chuẩn";
-    let physical_explanation = `Nhiệt độ (${reading.temperature_c}°C), độ rung (${reading.vibration_rms_g}g), dòng (${reading.current_a}A) và áp (${reading.voltage_v}V) đều ở mức khỏe mạnh.`;
-    let recommended_actions = ["Tiếp tục giám sát tự động.", "Không cần can thiệp bảo trì."];
+    let root_cause = "Motor is running normally";
+    let physical_explanation = `Temp (${reading.temperature_c}°C), vibration (${reading.vibration_rms_g}g), current (${reading.current_a}A), and voltage (${reading.voltage_v}V) are all within baseline.`;
+    let recommended_actions = ["Keep monitoring on the normal schedule.", "No maintenance needed right now."];
     let confidence = 0.96;
 
     if (reading.voltage_v < 20.0) {
-      root_cause = "Sụt áp nguồn cấp DC 24V (Power Supply Voltage Sag)";
-      physical_explanation = `Điện áp tụt xuống ${reading.voltage_v}V (< 20.0V), kéo dòng tăng bù để duy trì tải.`;
+      root_cause = "24V Power Supply Voltage Sag";
+      physical_explanation = `Supply voltage dropped to ${reading.voltage_v}V (< 20.0V), forcing current higher to hold load.`;
       recommended_actions = [
-        "Kiểm tra bộ nguồn tổ ong 24V DC và tiếp xúc cầu đấu dây.",
-        "Đo tải các thiết bị dùng chung đường nguồn 24V.",
+        "Check the 24V DC power supply and wire terminals.",
+        "Measure shared loads on the same 24V rail.",
       ];
       confidence = 0.92;
     } else if (reading.vibration_rms_g > 0.75) {
-      root_cause = "Mòn vòng bi bạc đạn hoặc lệch trục (Bearing Wear)";
-      physical_explanation = `Độ rung RMS vọt lên ${reading.vibration_rms_g}g trong khi nguồn áp giữ ổn định ${reading.voltage_v}V.`;
+      root_cause = "Bearing Wear or Shaft Misalignment (mòn vòng bi)";
+      physical_explanation = `RMS vibration jumped to ${reading.vibration_rms_g}g while supply voltage stayed steady at ${reading.voltage_v}V.`;
       recommended_actions = [
-        "Giảm tốc động cơ, kiểm tra ốc chân đế và khe hở vòng bi.",
-        "Bổ sung mỡ bôi trơn hoặc thay bạc đạn trước khi kẹt cứng.",
+        "Reduce motor load and inspect bearing play and mounting bolts.",
+        "Lubricate or replace the bearing before the shaft locks up.",
       ];
       confidence = 0.91;
     } else if (reading.temperature_c > 60.0 && reading.current_a > 3.5) {
-      root_cause = "Quá nhiệt thật do kẹt tải cơ khí (Thermal Overload)";
-      physical_explanation = `Nhiệt độ cao (${reading.temperature_c}°C) VÀ dòng điện vọt lên ${reading.current_a}A (> 3.5A) — tỏa nhiệt thật do tải nặng.`;
+      root_cause = "Thermal Overload (Real Mechanical Load)";
+      physical_explanation = `Temperature is high (${reading.temperature_c}°C) AND current jumped to ${reading.current_a}A (> 3.5A). Real heat is building up under load.`;
       recommended_actions = [
-        "Kiểm tra cơ cấu truyền động xem có kẹt tải hay ma sát lớn không.",
-        "Làm sạch quạt/khe tản nhiệt và hạ tải xuống dưới 50°C.",
+        "Check the drive shaft for jams or heavy friction.",
+        "Clean the cooling fan/vents and lower load until temp drops below 50°C.",
       ];
       confidence = 0.94;
     } else if (reading.temperature_c > 60.0 && reading.current_a <= 3.5) {
-      root_cause = "Trôi chuẩn cảm biến nhiệt độ (Sensor Calibration Drift)";
-      physical_explanation = `Nhiệt độ báo ${reading.temperature_c}°C nhưng dòng điện vẫn thấp bình thường (${reading.current_a}A <= 3.5A) — cảm biến báo sai.`;
+      root_cause = "Temperature Sensor Calibration Drift (cảm biến báo sai)";
+      physical_explanation = `Temperature reads ${reading.temperature_c}°C, yet current (${reading.current_a}A <= 3.5A) and vibration stay calm. Likely a faulty sensor offset.`;
       recommended_actions = [
-        "Dùng súng đo nhiệt hồng ngoại kiểm tra lại vỏ động cơ thực tế.",
-        "Kiểm tra dây tín hiệu đầu dò nhiệt và hiệu chuẩn lại offset ADC.",
+        "Double-check the motor case with an IR thermometer.",
+        "Check sensor wiring and recalibrate the ESP32 ADC offset.",
       ];
       confidence = 0.89;
     }
