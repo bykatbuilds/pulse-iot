@@ -1,29 +1,29 @@
 # PulseIoT
 
-**PulseIoT** là bảng điều khiển giám sát 4 kênh cảm biến động cơ công nghiệp (Nhiệt độ, Độ rung RMS, Dòng điện, Điện áp) theo thời gian thực, kết hợp phát hiện bất thường bằng thống kê trượt **Gated Rolling Z-Score + EWMA** và chẩn đoán nguyên nhân gốc bằng **Gemini 4 (`google-genai` Interactions API)**.
+**PulseIoT** is a real-time monitoring console for 4-channel industrial motor telemetry (temperature, RMS vibration, current, and supply voltage). It detects anomalies with a **gated rolling Z-score + EWMA** algorithm and diagnoses root causes via **Gemini 4 (`google-genai` Interactions API)** with a deterministic physics-rule fallback.
 
-Dự án chạy ở **2 chế độ (Dual-Mode)**:
-- **Live Python API (Local):** Đọc dữ liệu từ bộ giả lập động cơ (`simulator.py`) hoặc cổng USB Serial mạch ESP32 (`serial_bridge.py`), phân tích qua FastAPI, lưu lịch sử sự cố vào SQLite và gọi Gemini 4 trả về báo cáo chuẩn JSON (`DiagnosisReport`). Khi chưa cấu hình `GEMINI_API_KEY`, hệ thống tự chuyển sang bộ Luật Vật lý dự phòng để vẫn chạy bình thường.
-- **Static Web Demo (Public \$0):** Thư mục `web/` tự nhận diện khi không có server Python và bật bộ mô phỏng vật lý + Z-Score ngay trên trình duyệt. Chỉ cần đẩy lên Netlify (`netlify.toml` có sẵn) hoặc Cloudflare Pages là có link gửi bạn bè tương tác trực tiếp.
+The project runs in **Dual-Mode**:
+- **Live Python API (Local):** Streams readings from a physics-based ESP32 motor simulator (`simulator.py`) or a USB Serial JSON bridge (`serial_bridge.py`), validates input with Pydantic, scores anomalies in FastAPI, stores deduplicated incidents in SQLite, and returns structured JSON reports from Gemini 4. When `GEMINI_API_KEY` is unset, the app falls back to its built-in physics rule engine.
+- **Static Web Demo (Public):** The `web/` console automatically detects when no local Python backend is reachable and switches to an in-browser physics and Z-score engine. `netlify.toml` is included for zero-cost static hosting on Netlify or Cloudflare Pages.
 
 ---
 
-## Số liệu kiểm chứng thực tế
+## Verified Benchmark
 
-Chạy tái lập trên máy local (Python 3.14, Windows 11) bằng `scripts/run_eval_benchmark.py` (600 chu kỳ có nhãn lỗi, `seed=42`, bỏ qua 12 mẫu làm nóng bộ đệm):
+Measured locally on Windows 11 / Python 3.14 using `scripts/run_eval_benchmark.py` (600 labeled ticks, `seed=42`, evaluated after a 12-tick warmup window):
 
-| Chỉ số | Kết quả đo thật |
+| Metric | Result |
 | :--- | :--- |
-| Mẫu đánh giá | `588` (`TP=200`, `FP=5`, `FN=0`, `TN=383`) |
+| Evaluated samples | `588` (`TP=200`, `FP=5`, `FN=0`, `TN=383`) |
 | Precision | `97.56%` |
 | Recall | `100.00%` |
 | F1-Score | `98.77%` |
-| Latency (p50 / p95) | `0.0552 ms` / `0.1126 ms` |
-| Kiểm thử tự động (`pytest`) | `13 passed` |
+| Detection latency (p50 / p95) | `0.0209 ms` / `0.0220 ms` |
+| Automated test suite (`pytest`) | `13 passed` |
 
 ---
 
-## Kiến trúc & Cấu trúc mã nguồn
+## Architecture
 
 ```text
 [ESP32 Serial / Motor Simulator]
@@ -43,48 +43,52 @@ Chạy tái lập trên máy local (Python 3.14, Windows 11) bằng `scripts/run
 ```text
 pulse-iot/
 ├── src/pulse_iot/
-│   ├── models.py          # Pydantic schemas & giới hạn vật lý 4 cảm biến
-│   ├── simulator.py       # Giả lập quán tính nhiệt + 4 kịch bản lỗi
-│   ├── serial_bridge.py   # Parse dòng JSON từ ESP32 qua USB Serial
-│   ├── detector.py        # Rolling Z-Score + EWMA có khóa nền
-│   ├── ai_diagnoser.py    # Gemini 4 Structured Output + Luật Vật lý dự phòng
-│   ├── storage.py         # Lưu nhật ký sự cố SQLite chống ghi trùng
-│   └── app.py             # FastAPI backend & phục vụ giao diện web/
+│   ├── models.py          # Pydantic schemas & physical sensor bounds
+│   ├── simulator.py       # Thermal-inertia motor simulator + 4 fault modes
+│   ├── serial_bridge.py   # Safe JSON line parser for ESP32 USB Serial
+│   ├── detector.py        # Gated rolling Z-score + EWMA anomaly detector
+│   ├── ai_diagnoser.py    # Gemini 4 structured output + physics-rule fallback
+│   ├── storage.py         # SQLite incident logger with episode deduplication
+│   └── app.py             # FastAPI backend & static web console host
 ├── web/                   # Dual-Mode Industrial Dark Bento Console
 ├── scripts/
 │   └── run_eval_benchmark.py
 ├── tests/                 # Unit & integration tests (pytest)
-├── design-system/         # Design tokens sinh bằng ui-ux-pro-max
-├── assets/                # Logo SVG & mẫu Hero Banner HTML
-└── netlify.toml           # Cấu hình deploy bản Static Demo miễn phí
+├── design-system/         # Design tokens generated for the dark telemetry UI
+├── assets/                # SVG logo & HTML hero banner template
+└── netlify.toml           # Static demo deployment config
 ```
 
 ---
 
-## Cách chạy trên máy (3 lệnh)
+## Quickstart
 
 ```powershell
-# 1. Tạo môi trường ảo và cài thư viện
+# 1. Create a virtual environment and install dependencies
 python -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
 
-# 2. Chạy kiểm thử và đo benchmark
+# 2. Run tests and reproduce the benchmark
 .\.venv\Scripts\python.exe -m pytest -v
 .\.venv\Scripts\python.exe scripts/run_eval_benchmark.py
 
-# 3. Khởi chạy server & mở trình duyệt tại http://127.0.0.1:8000
-.\.venv\Scripts\python.exe -m uvicorn pulse_iot.app:app --app-dir src --reload --port 8000
+# 3. Start the server (open http://127.0.0.1:8000 and /docs)
+.\.venv\Scripts\python.exe -m uvicorn pulse_iot.app:app --app-dir src --port 8000
 ```
 
-Tài liệu API tương tác tự động có tại `http://127.0.0.1:8000/docs`.
-
-*(Tùy chọn)* Tạo file `.env` từ `.env.example` và điền `GEMINI_API_KEY` để bật chế độ chẩn đoán trực tiếp bằng `gemini-4-hydrogen`. Nếu để trống, ứng dụng vẫn chạy đầy đủ tính năng bằng `physics-rule-engine-v1`.
+*(Optional)* Copy `.env.example` to `.env` and set `GEMINI_API_KEY` to enable live diagnosis with `gemini-4-hydrogen`. Without a key, the app runs completely on `physics-rule-engine-v1`.
 
 ---
 
-## Điểm kỹ thuật đáng chú ý
+## Key Engineering Details
 
-- **Chống trôi chuẩn (Baseline Gating):** Trong `detector.py`, các mẫu bị đánh dấu bất thường không được nạp vào cửa sổ nền `deque(maxlen=40)`, nên lỗi kéo dài không làm đường trung bình trượt theo và làm mất cảnh báo.
-- **Chống chia cho 0 (`MIN_STD_FLOOR`):** Khi tín hiệu đứng yên phẳng tuyệt đối (`std = 0`), thuật toán kẹp ngưỡng sàn theo đặc tính vật lý từng kênh để tránh lỗi `ZeroDivisionError`.
-- **Phân biệt quá nhiệt thật với lỗi cảm biến:** Cả hai trường hợp đều đẩy nhiệt độ lên cao, nhưng kịch bản `overheat` kéo dòng điện tăng theo tải (`I > 3.5A`), còn `sensor_drift` giữ nguyên dòng và rung ở mức nền.
-- **An toàn API & dữ liệu:** Khóa bí mật nằm hoàn toàn trong `.env` (đã chặn bởi `.gitignore`), truy vấn SQLite dùng tham số `?` để tránh SQL Injection, và log sự cố được chống ghi trùng theo đợt lỗi.
+- **Baseline Gating (`detector.py`):** Anomalous readings are excluded from the rolling `deque(maxlen=40)` healthy window so sustained faults do not pull the rolling mean upward and silence alerts.
+- **Zero-Variance Guard (`MIN_STD_FLOOR`):** Each channel enforces a physical minimum standard deviation floor to prevent `ZeroDivisionError` when a sensor output stays flat.
+- **Thermal Overload vs. Sensor Drift:** Both raise reported temperature, but `overheat` pushes motor current above `3.5 A` under load while `sensor_drift` leaves current and vibration at baseline.
+- **API & Storage Safety:** Secrets live in `.env` (git-ignored), SQLite queries are parameterized (`?`) to prevent SQL injection, and incident logging deduplicates consecutive ticks within the same fault episode.
+
+---
+
+## Development Notes
+
+Built as a learning-focused Embedded/IoT-to-AIoT project. Core validation rules, fault-mode physics logic, anomaly-detection concepts, and FastAPI endpoint design were studied hands-on, with AI assistance used for scaffolding parts of the web UI/CSS, tests, and documentation formatting.
