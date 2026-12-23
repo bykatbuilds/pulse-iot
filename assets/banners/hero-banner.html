@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <title>PulseIoT Hero Banner</title>
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@500;700&family=Fira+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      width: 1280px; height: 640px; overflow: hidden;
+      background: radial-gradient(circle at 80% 30%, rgba(34, 197, 94, 0.16), transparent 45%),
+                  radial-gradient(circle at 18% 85%, rgba(56, 189, 248, 0.14), transparent 45%),
+                  #0B1120;
+      color: #F8FAFC;
+      font-family: "Fira Sans", sans-serif;
+      display: flex; align-items: center; padding: 72px 84px;
+      position: relative;
+    }
+    .grid-bg {
+      position: absolute; inset: 0;
+      background-image: linear-gradient(rgba(148,163,184,0.06) 1px, transparent 1px),
+                        linear-gradient(90deg, rgba(148,163,184,0.06) 1px, transparent 1px);
+      background-size: 48px 48px;
+    }
+    .content { position: relative; z-index: 2; max-width: 720px; }
+    .tag {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 6px 14px; border-radius: 999px;
+      border: 1px solid rgba(34, 197, 94, 0.5);
+      background: rgba(34, 197, 94, 0.12);
+      color: #86EFAC; font-family: "Fira Code", monospace; font-size: 15px; font-weight: 600;
+      margin-bottom: 24px;
+    }
+    h1 {
+      font-family: "Fira Code", monospace; font-size: 76px; font-weight: 700;
+      letter-spacing: -0.03em; line-height: 1.05; margin-bottom: 18px;
+    }
+    h1 span { color: #22C55E; }
+    p {
+      font-size: 24px; color: #CBD5E1; line-height: 1.45; margin-bottom: 34px;
+    }
+    .metrics { display: flex; gap: 20px; }
+    .pill {
+      padding: 12px 18px; border-radius: 10px;
+      background: #151F32; border: 1px solid #334155;
+      font-family: "Fira Code", monospace; font-size: 15px; color: #E2E8F0;
+    }
+    .pill strong { color: #38BDF8; display: block; font-size: 20px; margin-bottom: 2px; }
+    .wave-card {
+      position: absolute; right: 72px; top: 50%; transform: translateY(-50%);
+      width: 390px; height: 280px; border-radius: 18px;
+      background: rgba(21, 31, 50, 0.92); border: 1px solid #334155;
+      padding: 24px; z-index: 2; box-shadow: 0 24px 60px rgba(2, 6, 23, 0.65);
+      display: flex; flex-direction: column; justify-content: space-between;
+    }
+    .wave-head { display: flex; justify-content: space-between; font-family: "Fira Code", monospace; font-size: 13px; color: #94A3B8; }
+    .alert { color: #FCA5A5; }
+  </style>
+</head>
+<body>
+  <div class="grid-bg"></div>
+  <div class="content">
+    <div class="tag">AIoT · FASTAPI · GEMINI 4 HYDROGEN</div>
+    <h1>Pulse<span>IoT</span></h1>
+    <p>Real-time ESP32 motor telemetry, gated rolling Z-score anomaly detection, and structured AI root-cause diagnosis.</p>
+    <div class="metrics">
+      <div class="pill"><strong>98.77%</strong>F1-Score (600 ticks)</div>
+      <div class="pill"><strong>0.11 ms</strong>p95 Detection Latency</div>
+      <div class="pill"><strong>Dual-Mode</strong>FastAPI + Static Demo</div>
+    </div>
+  </div>
+  <div class="wave-card">
+    <div class="wave-head"><span>ESP32-MOTOR-01</span><span class="alert">● Z = 6.4 CRITICAL</span></div>
+    <svg viewBox="0 0 340 150" fill="none">
+      <line x1="0" y1="115" x2="340" y2="115" stroke="#334155" stroke-dasharray="4 4"/>
+      <line x1="0" y1="60" x2="340" y2="60" stroke="#EF4444" stroke-opacity="0.45" stroke-dasharray="6 4"/>
+      <path d="M0 112 L40 110 L75 114 L110 108 L145 111 L175 104 L200 42 L225 32 L255 36 L290 29 L340 31" stroke="#38BDF8" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M0 124 L50 122 L100 126 L150 120 L200 94 L250 86 L340 84" stroke="#22C55E" stroke-width="2.5" stroke-linecap="round"/>
+      <circle cx="200" cy="42" r="6" fill="#EF4444"/>
+    </svg>
+    <div class="wave-head"><span>Thermal Overload Detected</span><span style="color:#22C55E;">JSON Validated</span></div>
+  </div>
+</body>
+</html>
